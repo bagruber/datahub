@@ -48,11 +48,11 @@ export function Dataset() {
       .then(async (m) => {
         const e = m.datasets.find((d) => d.id === id);
         if (!e) throw new Error(`Datensatz "${id}" nicht gefunden.`);
+        setEntry(e);
         if (e.kind === "studie") {
           setStudie(await loadDataset<StudieDaten>(e.file));
           return;
         }
-        setEntry(e);
         const ds = await loadDataset(e.file);
         setDataset(ds);
       })
@@ -73,6 +73,19 @@ export function Dataset() {
   // Seite für unbekannte Adressen, die Meldung steht darunter.
   const fehlerTitel = error?.startsWith("Datensatz ") ? "Datensatz nicht gefunden" : "Datensatz konnte nicht geladen werden";
   useTitel(error ? fehlerTitel : (studie?.meta.title ?? entry?.title));
+
+  // Die Seite ist eine App ohne eigenes HTML je Datensatz, das Meta kommt deshalb
+  // zur Laufzeit. Google liest es nach dem Rendern. Beim Verlassen wieder weg,
+  // sonst gälte es für die nächste Seite mit.
+  const nichtIndexieren = entry?.indexieren === false;
+  useEffect(() => {
+    if (!nichtIndexieren) return;
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.append(meta);
+    return () => meta.remove();
+  }, [nichtIndexieren]);
 
   if (studie) return <Studie studie={studie} />;
 

@@ -119,6 +119,9 @@ export type ManifestEntry = {
    *  Kachel statt der Zahl der Datenpunkte. */
   satz?: string;
   quelle?: string;
+  /** false: nicht in der Sitemap, und die Seite bittet Suchmaschinen per
+   *  robots-Meta, sie nicht aufzunehmen. Fehlt die Angabe, wird indexiert. */
+  indexieren?: boolean;
 };
 export type Manifest = { datasets: ManifestEntry[] };
 

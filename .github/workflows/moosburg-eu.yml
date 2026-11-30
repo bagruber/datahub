@@ -92,6 +92,14 @@ jobs:
             </FilesMatch>
           </IfModule>
           HTACCESS
+          # Datensätze mit "indexieren": false im Manifest: Die Seite sagt das
+          # Suchmaschinen selbst per robots-Meta. Die Rohdatei enthält denselben
+          # Text und hat kein HTML dafür, dort steht es im Antwortkopf.
+          node -e "
+            const m = JSON.parse(require('fs').readFileSync('dist/data/manifest.json', 'utf8'));
+            for (const d of m.datasets.filter((d) => d.indexieren === false))
+              console.log('<Files ' + d.file + '>\n  Header set X-Robots-Tag noindex\n</Files>');
+          " >> dist/.htaccess
           cat dist/.htaccess
 
       # Eigenes FTP-Konto, in hPanel auf den Ordner data beschränkt: Das

@@ -25,7 +25,8 @@
       "n": 3,
       "kind": "studie",
       "satz": "Drei studentische Teilprojekte zur Nutzung von moosburg.de und zu den Wünschen an eine neue Website.",
-      "quelle": "LMU München, Wintersemester 2025/26"
+      "quelle": "LMU München, Wintersemester 2025/26",
+      "indexieren": false
     },
     {
       "id": "website_innovationen_2025",
