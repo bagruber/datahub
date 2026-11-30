@@ -2,6 +2,8 @@ import { useId, useMemo } from "react";
 import { layoutVenn2 } from "@/lib/venn";
 import { fmtInt, fmtPct } from "@/lib/format";
 import { INK, INK_MUTED, SERIE, STROKE } from "@/lib/palette";
+import { useBreite } from "@/lib/useBreite";
+import { textBreite } from "@/lib/vennBeschriftung";
 import { ChartTable } from "./ChartTable";
 import type { Dataset } from "@/lib/data";
 
@@ -18,6 +20,8 @@ const TARGET_W = 480;
 
 export function Venn2({ records, source, values, labels }: Props) {
   const id = useId().replace(/[:]/g, "");
+  // In Bildschirmpixeln zeichnen, sonst schrumpft die Schrift am Handy mit.
+  const [platz, breite] = useBreite(TARGET_W);
 
   const counts = useMemo(() => {
     const [a, b] = values;
@@ -61,7 +65,7 @@ export function Venn2({ records, source, values, labels }: Props) {
   const colorB = SERIE[1];
 
   // Scale layout to viewBox
-  const innerW = TARGET_W - PAD * 2;
+  const innerW = breite - PAD * 2;
   const scale = innerW / layout.width;
   const innerH = layout.height * scale;
   const VIEW_H = innerH + PAD * 2;
@@ -71,19 +75,26 @@ export function Venn2({ records, source, values, labels }: Props) {
   const rA = layout.rA * scale;
   const rB = layout.rB * scale;
 
-  const onlyACenter = { x: cxA - rA * 0.55, y: cy };
-  const onlyBCenter = { x: cxB + rB * 0.55, y: cy };
-  const bothCenter = { x: (cxA + cxB) / 2, y: cy };
+  // Jede Zahl in die Mitte ihres Gebiets auf der Mittellinie, zwischen den
+  // beiden Kreisrändern, die es dort begrenzen.
+  const onlyACenter = { x: (cxA - rA + cxB - rB) / 2, y: cy };
+  const onlyBCenter = { x: (cxA + rA + cxB + rB) / 2, y: cy };
+  const bothCenter = { x: (cxB - rB + cxA + rA) / 2, y: cy };
+  // Der zweite Name steht rechtsbündig; liefe er so über den linken Rand,
+  // beginnt er am Rand.
+  const bLinks = textBreite(labels[1], 13, true) > cxB + rB - 2;
+  const bX = bLinks ? 2 : cxB + rB - 2;
+  const bAnker = bLinks ? "start" : "end";
 
   return (
-    <figure>
+    <figure ref={platz}>
       <svg
-        viewBox={`0 0 ${TARGET_W} ${VIEW_H}`}
-        width="100%"
+        viewBox={`0 0 ${breite} ${VIEW_H}`}
+        width={breite}
         height={VIEW_H}
         role="img"
         aria-label={`${labels[0]} und ${labels[1]}: die Zahlen stehen in der Tabelle darunter`}
-        className="mx-auto block max-w-[520px]"
+        className="mx-auto block"
       >
         <defs>
           {/* Schnittmenge als Schraffur aus beiden Farben statt als Mischfarbe. */}
@@ -136,10 +147,10 @@ export function Venn2({ records, source, values, labels }: Props) {
         <text x={cxA - rA + 2} y={cy - rA - 7} fill={INK_MUTED} style={{ fontSize: 11 }}>
           {fmtInt(counts.onlyA + counts.both)} Antworten
         </text>
-        <text x={cxB + rB - 2} y={cy + Math.max(rA, rB) + 18} textAnchor="end" fill={colorB} style={{ fontSize: 13, fontWeight: 700 }}>
+        <text x={bX} y={cy + Math.max(rA, rB) + 18} textAnchor={bAnker} fill={colorB} style={{ fontSize: 13, fontWeight: 700 }}>
           {labels[1]}
         </text>
-        <text x={cxB + rB - 2} y={cy + Math.max(rA, rB) + 33} textAnchor="end" fill={INK_MUTED} style={{ fontSize: 11 }}>
+        <text x={bX} y={cy + Math.max(rA, rB) + 33} textAnchor={bAnker} fill={INK_MUTED} style={{ fontSize: 11 }}>
           {fmtInt(counts.onlyB + counts.both)} Antworten
         </text>
       </svg>

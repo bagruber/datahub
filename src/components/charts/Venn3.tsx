@@ -3,6 +3,7 @@ import { fmtInt, fmtPct } from "@/lib/format";
 import { INK, INK_MUTED, SERIE, STROKE } from "@/lib/palette";
 import { loeseEllipsen, SCHLUESSEL, type Ellipse } from "@/lib/vennEllipsen";
 import { platziere } from "@/lib/vennBeschriftung";
+import { useBreite } from "@/lib/useBreite";
 import { ChartTable } from "./ChartTable";
 import type { Dataset } from "@/lib/data";
 
@@ -25,6 +26,9 @@ const RAND = 54;
 export function Venn3({ records, source, values, labels }: Props) {
   const farben = [SERIE[0], SERIE[1], SERIE[2]];
   const id = useId().replace(/[:]/g, "");
+  // Gezeichnet wird in Bildschirmpixeln, damit die Schrift am Handy so groß
+  // bleibt, wie sie gesetzt ist; die Formen werden dafür kleiner.
+  const [platz, breite] = useBreite(BREITE);
 
   const zahlen = useMemo(() => {
     let onlyA = 0, onlyB = 0, onlyC = 0, ab = 0, ac = 0, bc = 0, abc = 0, keine = 0;
@@ -88,9 +92,10 @@ export function Venn3({ records, source, values, labels }: Props) {
   const { box, ellipsen, zentren } = loesung;
   const bw = box.x1 - box.x0;
   const bh = box.y1 - box.y0;
-  const k = Math.min((BREITE - 2 * RAND) / bw, (HOEHE - 2 * RAND) / bh);
-  const ox = (BREITE - bw * k) / 2 - box.x0 * k;
-  const oy = (HOEHE - bh * k) / 2 - box.y0 * k;
+  const k = Math.min((breite - 2 * RAND) / bw, (HOEHE - 2 * RAND) / bh);
+  const hoehe = Math.min(HOEHE, bh * k + 2 * RAND);
+  const ox = (breite - bw * k) / 2 - box.x0 * k;
+  const oy = (hoehe - bh * k) / 2 - box.y0 * k;
   const X = (x: number) => ox + x * k;
   const Y = (y: number) => oy + y * k;
 
@@ -108,19 +113,19 @@ export function Venn3({ records, source, values, labels }: Props) {
     ellipsen,
     zentren,
     abbildung: { X, Y, k },
-    breite: BREITE,
-    hoehe: HOEHE,
+    breite,
+    hoehe,
     // Gebiete ohne Antworten gibt es in der Zeichnung nicht, also auch keine Zahl.
     zahlen: SCHLUESSEL.filter((s) => zahlen.gebiete[s] > 0).map((s) => ({ s, text: fmtInt(zahlen.gebiete[s]), px: zahlPx(s) })),
     namen: labels.map((l, i) => ({ zeile1: l, zeile2: `${fmtInt(zahlen.summen[i])} Antworten` })),
   });
 
   return (
-    <figure>
+    <figure ref={platz}>
       <svg
-        viewBox={`0 0 ${BREITE} ${HOEHE}`}
-        width="100%"
-        className="max-w-[520px]"
+        viewBox={`0 0 ${breite} ${hoehe}`}
+        width={breite}
+        height={hoehe}
         role="img"
         aria-label={`${labels.join(", ")}: die Zahlen stehen in der Tabelle darunter`}
       >
@@ -144,14 +149,14 @@ export function Venn3({ records, source, values, labels }: Props) {
         {paare.map(([i, j]) => (
           <g key={`s${i}${j}`} clipPath={`url(#${id}-e${i})`}>
             <g clipPath={`url(#${id}-e${j})`}>
-              <rect x={0} y={0} width={BREITE} height={HOEHE} fill={`url(#${id}-m${i}${j})`} />
+              <rect x={0} y={0} width={breite} height={hoehe} fill={`url(#${id}-m${i}${j})`} />
             </g>
           </g>
         ))}
         <g clipPath={`url(#${id}-e0)`}>
           <g clipPath={`url(#${id}-e1)`}>
             <g clipPath={`url(#${id}-e2)`}>
-              <rect x={0} y={0} width={BREITE} height={HOEHE} fill={`url(#${id}-m012)`} />
+              <rect x={0} y={0} width={breite} height={hoehe} fill={`url(#${id}-m012)`} />
             </g>
           </g>
         </g>

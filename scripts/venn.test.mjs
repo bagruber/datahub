@@ -83,30 +83,37 @@ describe("loeseEllipsen", () => {
 });
 
 describe("platziere", () => {
-  const BREITE = 520, HOEHE = 380, RAND = 54;
+  const HOEHE = 380, RAND = 54;
   const ueber = (a, b) =>
     Math.min(a.x + a.w, b.x + b.w) > Math.max(a.x, b.x) && Math.min(a.y + a.h, b.y + b.h) > Math.max(a.y, b.y);
+  // Desktop und das schmalste Handy (320 px Fenster abzüglich Seitenrand).
+  const breiten = alle.flatMap(([name, g]) => [520, 254].map((breite) => [`${name} bei ${breite} px`, g, breite]));
 
-  it.each(alle)("%s: Namen überdecken sich nicht und bleiben im Bild", (_, g) => {
+  it.each(breiten)("%s: Namen überdecken sich nicht und bleiben im Bild", (_, g, BREITE) => {
     const l = loeseEllipsen(g);
     const { box } = l;
     const k = Math.min((BREITE - 2 * RAND) / (box.x1 - box.x0), (HOEHE - 2 * RAND) / (box.y1 - box.y0));
+    const hoehe = Math.min(HOEHE, (box.y1 - box.y0) * k + 2 * RAND);
     const ox = (BREITE - (box.x1 - box.x0) * k) / 2 - box.x0 * k;
-    const oy = (HOEHE - (box.y1 - box.y0) * k) / 2 - box.y0 * k;
+    const oy = (hoehe - (box.y1 - box.y0) * k) / 2 - box.y0 * k;
     const orte = platziere({
       ellipsen: l.ellipsen,
       zentren: l.zentren,
       abbildung: { X: (x) => ox + x * k, Y: (y) => oy + y * k, k },
       breite: BREITE,
-      hoehe: HOEHE,
+      hoehe,
       zahlen: SCHLUESSEL.filter((s) => g[s] > 0).map((s) => ({ s, text: String(g[s]), px: 14 })),
       namen: ["Freitag", "Samstag", "Sonntag"].map((n) => ({ zeile1: n, zeile2: "100 Antworten" })),
     });
     const n = orte.namen;
     expect(ueber(n[0], n[1]) || ueber(n[0], n[2]) || ueber(n[1], n[2])).toBe(false);
-    for (const kasten of n) {
-      expect(kasten.x).toBeGreaterThanOrEqual(0);
-      expect(kasten.x + kasten.w).toBeLessThanOrEqual(BREITE);
+    // Die Kästen sind aus der Zeichenzahl geschätzt und eher zu breit, daher
+    // ein Pixel Spiel.
+    for (const kasten of [...n, ...orte.zahlen.filter((z) => z.linie).map((z) => ({ x: z.x - 12, y: z.y - 9, w: 24, h: 18 }))]) {
+      expect(kasten.x).toBeGreaterThanOrEqual(-1);
+      expect(kasten.x + kasten.w).toBeLessThanOrEqual(BREITE + 1);
+      expect(kasten.y).toBeGreaterThanOrEqual(-1);
+      expect(kasten.y + kasten.h).toBeLessThanOrEqual(hoehe + 1);
     }
   });
 });
