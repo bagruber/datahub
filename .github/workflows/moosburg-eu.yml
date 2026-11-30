@@ -54,6 +54,11 @@ jobs:
             console.log('Zurückgehalten: ' + drop.map(d => d.id).join(', '));
           "
 
+      # Nach dem Kürzen, damit nur die öffentlichen Datensätze darin stehen.
+      # Die Sitemap des Portals verweist auf /data/sitemap.xml.
+      - name: Sitemap schreiben
+        run: node scripts/sitemap.mjs
+
       # Die App nutzt createBrowserRouter, echte Pfade also, keine Hashes.
       # Ohne diese Regel liefert der Server bei /data/d/volksfest_2024 einen
       # 404, weil die Datei nicht existiert. Der 404.html-Trick im Repo löst
