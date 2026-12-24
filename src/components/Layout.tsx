@@ -10,6 +10,24 @@ declare global {
   }
 }
 
+/** Nur auf GitHub Pages. Dieselbe Seite steht unter moosburg.eu/data, und das
+ *  ist die Adresse für die Öffentlichkeit. Ein Hinweis, keine Weiterleitung:
+ *  Wer hier bleiben will, bleibt. Der Link führt auf dieselbe Unterseite mit
+ *  denselben Filtern. */
+function AdressHinweis() {
+  const { pathname, search } = useLocation();
+  if (!window.location.hostname.endsWith("github.io")) return null;
+  return (
+    <p className="border-b border-ink-line bg-cream-dark px-4 py-2 text-center text-sm text-ink-soft sm:px-6">
+      Diese Seite steht auch auf{" "}
+      <a href={`https://moosburg.eu/data${pathname}${search}`} className="font-medium text-red-700 underline underline-offset-2">
+        moosburg.eu/data
+      </a>
+      . Das ist die Adresse zum Merken und Weitersagen.
+    </p>
+  );
+}
+
 export function Layout() {
   // Routenwechsel zählen. Den Einstieg zählt zaehler.js beim Laden selbst,
   // deshalb erst ab dem ersten Wechsel. Der Pfad aus window.location, nicht aus
@@ -36,6 +54,7 @@ export function Layout() {
         Zum Inhalt
       </a>
       <Header />
+      <AdressHinweis />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
