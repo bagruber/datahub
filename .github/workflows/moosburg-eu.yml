@@ -54,6 +54,10 @@ jobs:
             console.log('Zurückgehalten: ' + drop.map(d => d.id).join(', '));
           "
 
+      # Jede Seite einmal im Chrome des Runners, bevor etwas hochgeladen wird.
+      # Nach dem Kürzen: geprüft wird, was ausgeliefert wird.
+      - run: pnpm run rauchtest
+
       # Nach dem Kürzen, damit nur die öffentlichen Datensätze darin stehen.
       # Die Sitemap des Portals verweist auf /data/sitemap.xml.
       - name: Sitemap schreiben

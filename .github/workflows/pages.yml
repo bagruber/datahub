@@ -49,6 +49,9 @@ jobs:
             console.log('Zurückgehalten: ' + id);
           "
 
+      # Jede Seite einmal im Chrome des Runners, siehe scripts/rauchtest.mjs.
+      - run: pnpm run rauchtest
+
       - name: Sanity-check dist/
         run: |
           echo "── dist root ─────────────────────"
