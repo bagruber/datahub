@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowSquareOut, Bug, CaretDown, Code, Envelope, Info, Scroll, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
-import { RainbowStripe } from "./RainbowStripe";
 import { Rose } from "./ui";
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -12,23 +11,15 @@ function navClass({ isActive }: { isActive: boolean }) {
   );
 }
 
-/** Variante A ab lg: Stripe an der Oberkante, moosburg.eu, Logo-Platz mit
- *  Werkzeugname, Navigation, „Über das Projekt“. Darunter eine App-Leiste mit
- *  Rosen-Knopf, der dasselbe Panel als Blatt öffnet. Kein backdrop-blur: Er
- *  machte den Kopf zum Bezugsrahmen des fest positionierten Blatts. */
+/** Ab lg: Logo-Platz mit Werkzeugname, Navigation, „Über das Projekt“.
+ *  Darunter eine App-Leiste mit Rosen-Knopf, der dasselbe Panel als Blatt
+ *  öffnet. Stripe und Rücklink zu moosburg.eu stehen darüber in Layout, in der
+ *  Betreiberzeile. Kein backdrop-blur: Er machte den Kopf zum Bezugsrahmen des
+ *  fest positionierten Blatts. */
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink-line bg-cream">
-      <RainbowStripe />
       <div className="mx-auto flex h-14 max-w-screen-xl items-center gap-5 px-4 sm:px-6 lg:h-16">
-        <a
-          href="https://moosburg.eu/"
-          className="hidden shrink-0 items-center gap-2 text-[15px] text-ink-soft hover:text-ink lg:flex"
-        >
-          <Rose className="h-5 w-5 bg-red-700" />
-          moosburg.eu
-        </a>
-        <span aria-hidden className="hidden h-7 w-px bg-ink-line lg:block" />
         <Link to="/" className="flex shrink-0 items-center gap-2">
           <Rose className="hidden h-7 w-7 bg-red-700 lg:inline-block" />
           <span className="font-display text-xl font-semibold">Data Hub</span>

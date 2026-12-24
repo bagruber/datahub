@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import { RainbowStripe } from "./RainbowStripe";
+import betreiberzeile from "moosburg-design/bausteine/betreiberzeile.html?raw";
 
 declare global {
   interface Window {
@@ -53,6 +55,15 @@ export function Layout() {
       >
         Zum Inhalt
       </a>
+      <RainbowStripe />
+      {/* Betreiberzeile aus moosburg-design: ein festes Teilstück aus dem Paket,
+          keine Eingabe, deshalb als HTML eingesetzt. Hinter dem Sprunglink,
+          vor dem klebenden Kopf. Breite und Rand auf dessen Flucht:
+          max-w-screen-xl, px-4 sm:px-6. */}
+      <div
+        className="[--betreiber-breite:80rem] [--betreiber-rand:1rem] sm:[--betreiber-rand:1.5rem]"
+        dangerouslySetInnerHTML={{ __html: betreiberzeile }}
+      />
       <Header />
       <AdressHinweis />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
