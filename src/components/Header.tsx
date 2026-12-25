@@ -125,9 +125,6 @@ function UeberDasProjekt() {
             <p className="mt-1 text-sm text-ink-soft">
               Umfragen, amtliche Statistik und Karten aus Moosburg, interaktiv aufbereitet.
             </p>
-            <p className="mt-3 rounded-md bg-cream-dark px-3 py-2 text-sm text-ink-soft">
-              Bürgerschaftliches Projekt, kein Auftritt der Stadt. Verbindlich sind die jeweiligen Quellen.
-            </p>
             <ul className="mt-3 text-[15px]">
               <li>
                 <Link to="/about" className={linkZeile}>
@@ -136,7 +133,7 @@ function UeberDasProjekt() {
                 </Link>
               </li>
               <li>
-                <a href="https://moosburg.eu/#impressum" className={linkZeile}>
+                <a href="https://moosburg.eu/impressum/" className={linkZeile}>
                   <Envelope size={18} aria-hidden className="text-ink-muted" />
                   Impressum und Kontakt
                 </a>
