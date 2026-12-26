@@ -122,7 +122,10 @@ jobs:
             *"$KONTO") ;;
             *) echo "FTP_USER ist nicht das Konto $KONTO. Abbruch."; exit 1 ;;
           esac
-          liste=$(curl -sS --ssl-reqd --user "$FTP_USER:$FTP_PASSWORD" --list-only "ftp://$FTP_HOST/" | tr -d '\r')
+          # Nach mehreren Deploys in kurzer Folge nimmt Hostinger minutenlang
+          # keine FTP-Verbindung an. Ein Timeout wird deshalb dreimal wiederholt;
+          # ein falsches Passwort wiederholt curl nicht.
+          liste=$(curl -sS --ssl-reqd --retry 3 --retry-delay 60 --user "$FTP_USER:$FTP_PASSWORD" --list-only "ftp://$FTP_HOST/" | tr -d '\r')
           if grep -qx stadtrat <<< "$liste" && grep -qx abstimmung <<< "$liste"; then
             echo "Das Login liegt in der Domain-Wurzel. Abbruch."; exit 1
           fi
